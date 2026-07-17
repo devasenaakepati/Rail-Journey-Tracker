@@ -1,0 +1,80 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  directUrl         = env("DIRECT_URL")
+}
+
+model Settings {
+    userId   String @id @unique
+    language String
+}
+
+model Profiles {
+    userId      String    @id @unique
+    email       String
+    provider    String?
+    createdAt   DateTime  @default(now())
+    processedAt DateTime?
+}
+
+model Journey {
+    id            Int      @id @default(autoincrement())
+    uuid          String   @unique @default(uuid())
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+    userId        String
+    duration      Int
+    identifier    String
+    departureTime DateTime
+
+    sections Section[]
+
+    @@unique([userId, identifier])
+}
+
+// a journey has multiple sections
+model Section {
+    id        Int      @id @default(autoincrement())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    journey   Journey? @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+    journeyId Int?
+
+    departureTime DateTime
+    arrivalTime   DateTime
+    destination   String
+
+    trainOperator String
+    trainNumber   String?
+    trainCategory String?
+
+    departureStation            String
+    departureStationCoordinateX Float
+    departureStationCoordinateY Float
+
+    arrivalStation            String
+    arrivalStationCoordinateX Float
+    arrivalStationCoordinateY Float
+    passes                    Pass[]
+}
+
+model Pass {
+    id        Int      @id @default(autoincrement())
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    section   Section? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+    sectionId Int?
+
+    arrivalTime   DateTime
+    departureTime DateTime
+
+    stationName        String
+    stationCoordinateX Float
+    stationCoordinateY Float
+}
